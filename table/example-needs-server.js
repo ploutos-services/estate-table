@@ -1,4 +1,4 @@
-/*! @ploutosservices/estate-table 1.4.0 | source 1e96ab0 | Apache-2.0 | icons: Heroicons (MIT) | see NOTICE */
+/*! @ploutosservices/estate-table 1.5.0 | source 7e8dd94 | Apache-2.0 | icons: Heroicons (MIT) | see NOTICE */
 "use strict";
 const http = require("http"), fs = require("fs"), path = require("path");
 const port = +(process.argv[2] || 8080);

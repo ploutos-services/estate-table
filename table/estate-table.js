@@ -1,4 +1,4 @@
-/*! @ploutosservices/estate-table 1.4.0 | source 1e96ab0 | Apache-2.0 | icons: Heroicons (MIT) | see NOTICE */
+/*! @ploutosservices/estate-table 1.5.0 | source 7e8dd94 | Apache-2.0 | icons: Heroicons (MIT) | see NOTICE */
 (function() {
   "use strict";
   var ME = document.currentScript, MANUAL = !!(ME && ME.hasAttribute("data-manual"));
@@ -977,25 +977,32 @@
   }
   function formatColumns(table) {
     var heads = headerCells(table), out = [];
-    if (!heads.length || !wrote) return out;
+    if (!wrote) return out;
     var all = table.classList.contains("estate-format"), data = dataRows(table);
-    heads.forEach(function(th, c) {
-      if (kindOf(th)) return;
-      if (th.classList.contains("estate-format")) {
+    var n = heads.length || (all ? bodyRows(table).reduce(function(m, tr) {
+      return Math.max(m, cells(tr).reduce(function(a, x) {
+        return a + (x.colSpan || 1);
+      }, 0));
+    }, 0) : 0);
+    for (var c = 0; c < n; c++) {
+      var th = heads[c];
+      if (th && kindOf(th)) continue;
+      if (th && th.classList.contains("estate-format")) {
         out.push(c);
-        return;
+        continue;
       }
-      if (!all) return;
+      if (!all) continue;
+      var col = c;
       var values = data.map(function(tr) {
-        var x = cellAt(tr, c);
+        var x = cellAt(tr, col);
         return classify(x ? textOf(x) : "");
       });
       if (columnType(values) === "num") out.push(c);
-    });
+    }
     return out;
   }
   function decimalsFor(table, c) {
-    var th = headerCells(table)[c], d = th.getAttribute("data-decimals");
+    var th = headerCells(table)[c], d = th ? th.getAttribute("data-decimals") : null;
     if (d === null) d = table.getAttribute("data-decimals");
     if (d !== null && /^\d+$/.test(d)) return +d;
     var most = 0;
@@ -1510,6 +1517,8 @@
     };
     var open = function(td, newTab) {
       var href = td.getAttribute("data-href");
+      var told = new CustomEvent("estate:open", { bubbles: true, cancelable: true, detail: { href, newTab: !!newTab } });
+      if (!td.dispatchEvent(told)) return;
       if (newTab) window.open(href, "_blank");
       else window.location.assign(href);
     };

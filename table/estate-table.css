@@ -1,4 +1,4 @@
-/*! @ploutosservices/estate-table 1.4.0 | source 1e96ab0 | Apache-2.0 | icons: Heroicons (MIT) | see NOTICE */
+/*! @ploutosservices/estate-table 1.5.0 | source 7e8dd94 | Apache-2.0 | icons: Heroicons (MIT) | see NOTICE */
 :root {
   --estate-table-font: inherit;
   --estate-table-size: 1em;
@@ -12,22 +12,23 @@
     Consolas,
     monospace;
   --estate-table-tracking: 0.025em;
-  --estate-table-fg: #111827;
+  --estate-table-fg: rgb(17 24 39);
   --estate-table-head-fg: #1f2937;
-  --estate-table-band: #334155;
+  --estate-table-band: rgb(51 65 85);
   --estate-table-band-fg: #ffffff;
   --estate-table-head-bg: #cfe2ff;
-  --estate-table-sort-hover: #475569;
+  --estate-table-sort-hover: rgb(71 85 105);
   --estate-table-row: #ffffff;
   --estate-table-row-alt: #f8fafc;
   --estate-table-row-stripe: #e2e8f0;
   --estate-table-rule: #f1f5f9;
+  --estate-table-grid: #94a3b8;
   --estate-table-link-hover: #eef2ff;
   --estate-table-total-bg: #eef2ff;
   --estate-table-total-rule: #c7d2fe;
-  --estate-table-total-num: #3730a3;
-  --estate-table-label-fg: #334155;
-  --estate-table-section: #3730a3;
+  --estate-table-total-num: rgb(55 48 163);
+  --estate-table-label-fg: rgb(51 65 85);
+  --estate-table-section: rgb(55 48 163);
   --estate-table-good: #dcfce7;
   --estate-table-flag: #fee2e2;
   --estate-table-join: #fef3c7;
@@ -43,7 +44,7 @@
   --estate-tint-warning: #fff3cd;
   --estate-tint-danger: #f8d7da;
   --estate-tint-light: #f8f9fa;
-  --estate-tint-dark: #212529;
+  --estate-tint-dark: rgb(33 37 41);
   --estate-tint-dark-fg: #ffffff;
   --estate-table-radius: 0.5rem;
   --estate-table-band-pad: 0.5rem 1rem;
@@ -54,6 +55,12 @@
   --estate-table-label-w: 8rem;
   --estate-table-narrow-w: 32rem;
   --estate-table-medium-w: 42rem;
+  --estate-table-compact-size: 0.8125em;
+  --estate-table-compact-line: 1.35;
+  --estate-table-compact-band-pad: 0.125rem 0.5rem;
+  --estate-table-compact-actions-room: 4.5rem;
+  --estate-table-compact-head-pad: 0.125rem 0.5rem;
+  --estate-table-compact-cell-pad: 0.125rem 0.5rem;
   --estate-table-sticky-h: 70vh;
   --estate-table-row-h: calc(1.5em + 0.5rem + 1px);
   --estate-table-action-w: 1px;
@@ -81,14 +88,54 @@
   --estate-table-filter-bg: #f1f5f9;
   --estate-table-filter-border:#cbd5e1;
   --estate-table-copy-bg: #1d6f42;
-  --estate-table-copy-hover: #155a34;
+  --estate-table-copy-hover: rgb(21 90 52);
   --estate-table-excel-bg: #1d6f42;
-  --estate-table-excel-hover: #155a34;
+  --estate-table-excel-hover: rgb(21 90 52);
   --estate-table-peek-w: 24rem;
   --estate-table-resize-w: 0.5rem;
   --estate-table-peek-shadow: 0 0.25rem 0.75rem rgba(15, 23, 42, 0.25);
   --estate-table-mark: 0.875em;
   --estate-table-target: 1.5rem;
+}
+:root[data-theme=dark] {
+  --estate-table-fg: #f1f5f9;
+  --estate-table-head-fg: #ffffff;
+  --estate-table-band: rgb(51 65 85);
+  --estate-table-band-fg: #ffffff;
+  --estate-table-head-bg: #1e3a8a;
+  --estate-table-sort-hover: rgb(71 85 105);
+  --estate-table-row: #0f172a;
+  --estate-table-row-alt: #131c31;
+  --estate-table-row-stripe: #1e293b;
+  --estate-table-rule: #334155;
+  --estate-table-grid: #64748b;
+  --estate-table-link-hover: #312e81;
+  --estate-table-total-bg: #1e1b4b;
+  --estate-table-total-rule: #4338ca;
+  --estate-table-total-num: #c7d2fe;
+  --estate-table-label-fg: #cbd5e1;
+  --estate-table-section: #3730a3;
+  --estate-table-good: #14532d;
+  --estate-table-flag: #7f1d1d;
+  --estate-table-join: #78350f;
+  --estate-table-teacher: #451a03;
+  --estate-table-student: #082f49;
+  --estate-table-balancesheet: #075985;
+  --estate-table-incomeexpense: #92400e;
+  --estate-table-equity: #5b21b6;
+  --estate-tint-primary: #1e3a8a;
+  --estate-tint-secondary: #374151;
+  --estate-tint-success: #14532d;
+  --estate-tint-info: #164e63;
+  --estate-tint-warning: #713f12;
+  --estate-tint-danger: #7f1d1d;
+  --estate-tint-light: #1e293b;
+  --estate-tint-dark: #020617;
+  --estate-tint-dark-fg: #ffffff;
+  --estate-table-control-bg: #0f172a;
+  --estate-table-failed: #fca5a5;
+  --estate-table-filter-bg: #1e293b;
+  --estate-table-filter-border:#475569;
 }
 .estate-table-box {
   border: var(--estate-table-frame-w) solid var(--estate-table-band);
@@ -185,8 +232,8 @@
   background: var(--estate-table-head-bg);
 }
 .estate-table-footer {
-  background: var(--estate-table-band);
-  color: var(--estate-table-band-fg);
+  background: var(--estate-table-head-bg);
+  color: var(--estate-table-head-fg);
   padding: var(--estate-table-band-pad);
   font-size: var(--estate-table-size-sm);
   line-height: var(--estate-table-line-sm);
@@ -206,6 +253,36 @@
 .estate-table-box.estate-fit {
   width: fit-content;
   max-width: 100%;
+}
+.estate-table-box.estate-compact,
+.estate-table.estate-compact {
+  --estate-table-size-sm: 1em;
+  --estate-table-line: var(--estate-table-compact-line);
+  --estate-table-line-sm: var(--estate-table-compact-line);
+  --estate-table-band-pad: var(--estate-table-compact-band-pad);
+  --estate-table-head-pad: var(--estate-table-compact-head-pad);
+  --estate-table-cell-pad: var(--estate-table-compact-cell-pad);
+  --estate-table-row-h: calc(1.35em + 0.25rem);
+  --estate-table-frame-w: 0px;
+  --estate-table-rule-w: 0px;
+  font-size: var(--estate-table-compact-size);
+}
+.estate-table-box.estate-compact .estate-table.estate-compact {
+  font-size: var(--estate-table-size);
+  min-width: 100%;
+}
+.estate-table.estate-compact td svg {
+  max-height: calc(var(--estate-table-line) * 1em);
+}
+.estate-table.estate-compact td :is(button, a[class*=-button]) {
+  padding-block: 0;
+  vertical-align: middle;
+}
+.estate-table-box.estate-compact > .estate-table-title {
+  min-block-size: var(--estate-table-target);
+}
+.estate-table-box.estate-compact > .estate-table-title:has(> .estate-table-actions > *) {
+  padding-inline: var(--estate-table-compact-actions-room);
 }
 .estate-table thead {
   background: var(--estate-table-head-bg);
@@ -272,6 +349,9 @@
 .estate-table .estate-nowrap {
   white-space: nowrap;
 }
+.estate-table .estate-lines {
+  white-space: pre-line;
+}
 .estate-table.estate-top tbody :is(td, th),
 .estate-table.estate-top.estate-numbered tbody tr::before {
   vertical-align: top;
@@ -323,6 +403,9 @@
 }
 .estate-table thead tr.estate-table-filter-row td.estate-pin {
   background: var(--estate-table-filter-bg);
+}
+.estate-table.estate-grid :is(th, td) + :is(th, td) {
+  border-inline-start: var(--estate-table-rule-w) solid var(--estate-table-grid);
 }
 .estate-table tr.estate-total td,
 .estate-table tbody tr.estate-total:nth-child(even) td {

@@ -1,4 +1,4 @@
-/*! @ploutosservices/estate-table 1.4.0 | source 1e96ab0 | Apache-2.0 | icons: Heroicons (MIT) | see NOTICE */
+/*! @ploutosservices/estate-table 1.5.0 | source 7e8dd94 | Apache-2.0 | icons: Heroicons (MIT) | see NOTICE */
 "use client";
 import * as React from "react";
 import { flushSync } from "react-dom";
@@ -943,8 +943,8 @@ export function Estate(props) {
     var dataRows = m.body.filter(function(r) {
       return !groupRow(r) && !totalRow(r);
     });
-    var spanned = heads.some(function(th) {
-      return spanOf(th) > 1;
+    var spanned = heads.some(function(th2) {
+      return spanOf(th2) > 1;
     });
     var hadRows = !!(known && known.hadRows);
     var label = function(i) {
@@ -967,11 +967,11 @@ export function Estate(props) {
         return x ? x.v[i] : "";
       };
       var keys = effective.map(function(k) {
-        var th = heads[k.i], kind = th ? kindOfEl(th) : null, all = [];
+        var th2 = heads[k.i], kind = th2 ? kindOfEl(th2) : null, all = [];
         dataRows.forEach(function(r) {
           all.push(classify(val(r, k.i), kind));
         });
-        var abs = hasClass(table, "estate-sort-abs") || th && hasClass(th, "estate-sort-abs");
+        var abs = hasClass(table, "estate-sort-abs") || th2 && hasClass(th2, "estate-sort-abs");
         return { i: k.i, kind, cmp: comparator(columnType(all), k.d, abs) };
       });
       var before = shownOrder.current[ti] || [], at = {}, authorAt = {};
@@ -1012,14 +1012,14 @@ export function Estate(props) {
     });
     var filterOn = hasClass(table, "estate-filter") && hadRows;
     var colsOn = hasClass(table, "estate-filter-columns") && ncols > 0 && hadRows && !spanned;
-    var numeric = heads.map(function(th, c2) {
-      if (kindOfEl(th) || hasClass(th, "estate-text-filter") || !fresh) return false;
+    var numeric = heads.map(function(th2, c2) {
+      if (kindOfEl(th2) || hasClass(th2, "estate-text-filter") || !fresh) return false;
       return columnType(dataRows.map(function(r) {
         return classify(textAt(r, c2));
       })) === "num";
     });
     var words = filterOn ? String(choice.words || "").toLowerCase().split(/\s+/).filter(Boolean) : [];
-    var tests = heads.map(function(th, c2) {
+    var tests = heads.map(function(th2, c2) {
       return colsOn && label(c2) ? columnTest(String(choice.cols[c2] || ""), numeric[c2]) : null;
     });
     var live = words.length > 0 || tests.some(Boolean);
@@ -1120,7 +1120,12 @@ export function Estate(props) {
       if (gone.length >= ncols) gone = [];
     }
     var edits = {};
-    if (fresh && ncols) {
+    var fcols = ncols || (hasClass(table, "estate-format") ? m.body.reduce(function(n, r) {
+      return Math.max(n, r.cells.reduce(function(a, c2) {
+        return a + spanOf(c2);
+      }, 0));
+    }, 0) : 0);
+    if (fresh && fcols) {
       var startsOf = function(r) {
         var a0 = 0;
         return r.cells.map(function(c2) {
@@ -1154,20 +1159,22 @@ export function Estate(props) {
         return ["f", r];
       }));
       var fmtAll = hasClass(table, "estate-format"), fmtCols = [];
-      heads.forEach(function(th, c2) {
-        if (kindOfEl(th)) return;
-        if (hasClass(th, "estate-format")) {
-          fmtCols.push(c2);
-          return;
+      for (var fc = 0; fc < fcols; fc++) {
+        var th = heads[fc];
+        if (th && kindOfEl(th)) continue;
+        if (th && hasClass(th, "estate-format")) {
+          fmtCols.push(fc);
+          continue;
         }
-        if (!fmtAll) return;
+        if (!fmtAll) continue;
+        var colAt = fc;
         var values = dataRows.map(function(r) {
-          return classify(textIn(r, "b", indexAt(r, c2)));
+          return classify(textIn(r, "b", indexAt(r, colAt)));
         });
-        if (columnType(values) === "num") fmtCols.push(c2);
-      });
+        if (columnType(values) === "num") fmtCols.push(fc);
+      }
       var decimalsFor = function(c2) {
-        var d = propsOf(heads[c2])["data-decimals"];
+        var d = heads[c2] ? propsOf(heads[c2])["data-decimals"] : null;
         if (d == null) d = tp["data-decimals"];
         if (d != null && /^\d+$/.test(String(d))) return +d;
         var most = 0;
@@ -1193,17 +1200,17 @@ export function Estate(props) {
         if (!totalRow(r)) return;
         r.cells.forEach(function(cell, i) {
           if (!hasClass(cell, "estate-sum")) return;
-          var col = startsOf(r)[i], values = [], most = 0;
+          var col = startsOf(r)[i], values2 = [], most = 0;
           pass.forEach(function(row) {
             var j = indexAt(row, col);
             if (j < 0) return;
             var t = tidy(textIn(row, "b", j)), n = t === "" || asPhone(t) !== null || asDate(t) !== null || /^0\d/.test(t) ? null : asNumber(t);
             if (n === null) return;
-            values.push(n);
+            values2.push(n);
             most = Math.max(most, decimalsOf(t));
           });
           var decimals = fmtCols.indexOf(col) !== -1 ? decimalsFor(col) : most, scale = Math.pow(10, decimals);
-          var sum = values.reduce(function(acc, n) {
+          var sum = values2.reduce(function(acc, n) {
             return acc + Math.round(n * scale);
           }, 0) / scale;
           edit(x[0], r, i, { raw: (sum < 0 ? "-" : "") + fixedHalfUp(Math.abs(sum), decimals), text: (sum < 0 ? "-" : "") + groupNumber(Math.abs(sum), decimals) });
@@ -1276,7 +1283,7 @@ export function Estate(props) {
       e.preventDefault();
       e.stopPropagation();
       dragging.current = true;
-      var th = nd.heads[i], startX = e.clientX, startW = th.getBoundingClientRect().width, min = parseFloat(getComputedStyle(th).fontSize) * 2 || 16, last = startW;
+      var th2 = nd.heads[i], startX = e.clientX, startW = th2.getBoundingClientRect().width, min = parseFloat(getComputedStyle(th2).fontSize) * 2 || 16, last = startW;
       var move = function(ev) {
         last = Math.max(min, startW + ev.clientX - startX);
         choose(ti, function(x) {
@@ -1302,8 +1309,8 @@ export function Estate(props) {
       document.addEventListener("pointerup", up);
     }
     var pins = [];
-    heads.forEach(function(th, i) {
-      if (hasClass(th, "estate-pin")) pins.push(i);
+    heads.forEach(function(th2, i) {
+      if (hasClass(th2, "estate-pin")) pins.push(i);
     });
     var placed = pinned[ti] || {};
     function pinLeft(col) {
@@ -1378,8 +1385,8 @@ export function Estate(props) {
       }) }, hcells);
     });
     if (colsOn) {
-      headOut.push(h("tr", { key: "estate-table-filter-row", className: "estate-table-filter-row", hidden: !colsShown }, heads.map(function(th, c2) {
-        var name = label(c2), pinned2 = hasClass(th, "estate-pin");
+      headOut.push(h("tr", { key: "estate-table-filter-row", className: "estate-table-filter-row", hidden: !colsShown }, heads.map(function(th2, c2) {
+        var name = label(c2), pinned2 = hasClass(th2, "estate-pin");
         var pinStyle = pinned2 && pinLeft(c2) ? { left: pinLeft(c2) } : void 0;
         if (!name) return h("td", { key: c2, className: pinned2 ? "estate-pin" : void 0, style: pinStyle });
         var vals = [], listId = idBase + "-" + ti + "-" + c2;
@@ -1587,6 +1594,8 @@ export function Estate(props) {
       };
       var openHref = function(td, newTab) {
         var href2 = td.getAttribute("data-href");
+        var told = new CustomEvent("estate:open", { bubbles: true, cancelable: true, detail: { href: href2, newTab: !!newTab } });
+        if (!td.dispatchEvent(told)) return;
         if (newTab) window.open(href2, "_blank");
         else window.location.assign(href2);
       };
